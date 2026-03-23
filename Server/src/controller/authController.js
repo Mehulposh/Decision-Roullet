@@ -121,8 +121,15 @@ const refresh = async (req, res) => {
 };
 
 // ── POST /api/auth/logout ──────────────────────────────────────────────────────
-const logout = (_req, res) => {
-  res.clearCookie("refreshToken");
+const logout = (req, res) => {
+  const isProd = process.env.NODE_ENV === "production";
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "None" : "Lax",
+  });
+
   res.json({ success: true, message: "Logged out" });
 };
 
